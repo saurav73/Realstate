@@ -1200,7 +1200,11 @@
     var name = seg[0] || "home";
     currentRoute = name;
     document.body.className = "route-" + name;
-    $$(".main-nav a").forEach(function (a) { a.classList.toggle("active", a.getAttribute("data-nav") === name); });
+    $$(".main-nav a").forEach(function (a) {
+      var on = a.getAttribute("data-nav") === name;
+      a.classList.toggle("active", on);
+      if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
     if (!seg.length) viewHome();
     else if (name === "buy") viewBuy();
     else if (name === "sell") viewSell();
@@ -1222,7 +1226,28 @@
     updateSavedCount();
     if (name !== "search") window.scrollTo(0, 0);
     syncHeader();
+    initReveal();
   }
+  /* ---------- reveal on scroll (design polish) ---------- */
+  function initReveal() {
+    var els = $$(".section-head,.hood-card,.quote-card,.stat-card,.step,.chart-box,.carousel .listing-card,.grid .listing-card,.empty");
+    if (!els.length) return;
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || !("IntersectionObserver" in window)) return; /* content stays visible */
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+      });
+    }, { threshold: 0.1, rootMargin: "0px 0px -40px 0px" });
+    els.forEach(function (el, i) {
+      el.classList.add("reveal");
+      el.style.setProperty("--d", (Math.min(i % 4, 3) * 70) + "ms");
+      io.observe(el);
+    });
+    /* Safety: never leave content hidden if observer misses */
+    setTimeout(function () { els.forEach(function (el) { el.classList.add("in"); }); }, 4000);
+  }
+
   window.addEventListener("hashchange", route);
   updateSavedCount();
   route();
