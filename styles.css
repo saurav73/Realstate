@@ -738,3 +738,51 @@ dialog{width:min(560px,calc(100vw - 24px));max-height:calc(100svh - 24px)}
 @media (max-width:768px){.hero-content{padding-left:18px;padding-right:18px}}
 @media (max-width:359px){.hero-content{padding-left:14px;padding-right:14px}}
 .card-photo img,.hood-card img,.gallery img,.portrait,.map-pop img{color:transparent;font-size:0;background:#E9E4D8}
+
+/* ============================================================
+   CREATIVE LAYER (2026-12-24) - restraint is luxury.
+   Gold architectural motifs, grain, shimmer, count-up support.
+   All reduced-motion safe, zero overflow at 320 and 1920.
+   ============================================================ */
+/* Custom scrollbar, brand colors */
+html{scrollbar-width:thin;scrollbar-color:var(--gold) var(--paper)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--paper)}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--gold-dark),var(--gold));border-radius:99px;border:2px solid var(--paper)}
+/* Gold line motif: page hero + footer top edge, section head counter feel */
+.page-hero{border-bottom:1px solid rgba(180,154,106,.45)}
+.page-hero .wrap::before{content:"";position:absolute;left:28px;top:-34px;width:64px;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
+@media (max-width:768px){.page-hero .wrap::before{left:18px;top:-26px}}
+.site-footer{border-top:1px solid rgba(180,154,106,.4)}
+/* Subtle grain on dark surfaces (CSS dots, no image, no shift) */
+.section.dark,.site-footer{background-image:radial-gradient(rgba(201,176,131,.055) 1px,transparent 1.4px);background-size:22px 22px}
+.hero::before{content:"";position:absolute;inset:0;z-index:1;background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.4px);background-size:24px 24px;pointer-events:none}
+/* Neighborhood cards: expanding gold rule + stat reveal */
+.hood-card .hood-label::before{content:"";display:block;width:34px;height:2px;background:var(--gold);margin-bottom:12px;transition:width .45s var(--ease)}
+.hood-card:hover .hood-label::before,.hood-card:focus-visible .hood-label::before{width:88px}
+.hood-card .hood-label p:last-child{opacity:.92;transform:translateY(0);transition:opacity .35s,transform .35s var(--ease)}
+@media (hover:hover){
+  .hood-card .hood-label p:last-child{opacity:0;transform:translateY(8px)}
+  .hood-card:hover .hood-label p:last-child,.hood-card:focus-visible .hood-label p:last-child{opacity:1;transform:none}
+}
+/* Listing image skeleton shimmer while photos load */
+.card-photo,.hood-card{background:linear-gradient(110deg,#E9E4D8 8%,#F4EFE4 18%,#E9E4D8 33%);background-size:200% 100%;animation:shimmer 1.6s linear infinite}
+@keyframes shimmer{to{background-position-x:-200%}}
+/* Elegant empty state: gold arch motif */
+.empty{position:relative;overflow:hidden}
+.empty::before{content:"";position:absolute;left:50%;top:18px;transform:translateX(-50%);width:54px;height:72px;border:1px solid var(--gold);border-bottom:0;border-radius:54px 54px 0 0;opacity:.55;pointer-events:none}
+.empty{padding-top:104px}
+/* View fade transition (class toggled by router) */
+main.view-in{animation:view-in .45s var(--ease)}
+@keyframes view-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* Stat count-up: tabular numbers, no width jitter */
+.stat-card .num,.score .num{font-variant-numeric:tabular-nums}
+/* Price ticker feel: marquee edge fade already; add gold top hairline */
+.marquee-wrap{box-shadow:inset 0 1px 0 rgba(180,154,106,.5)}
+/* Chart area gradient handled in SVG; soften chart box */
+.chart-box{background:linear-gradient(180deg,#fff,#FDFBF7)}
+@media (prefers-reduced-motion:reduce){
+  .card-photo,.hood-card{animation:none}
+  main.view-in{animation:none}
+  .hood-card .hood-label::before{transition:none}
+}

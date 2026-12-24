@@ -474,7 +474,9 @@
     var path = pts.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(" ");
     var dots = pts.map(function (p, i) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4" fill="' + color + '"><title>' + labels[i] + ": " + fmt(values[i]) + "</title></circle>"; }).join("");
     var texts = labels.map(function (l, i) { return i % 2 === 0 ? '<text x="' + pts[i][0] + '" y="' + (h - 8) + '" font-size="11" fill="#6B6B6B" text-anchor="middle">' + l + "</text>" : ""; }).join("");
-    return '<svg viewBox="0 0 ' + w + " " + h + '" style="width:100%;height:auto" role="img" aria-label="Chart"><path d="' + path + '" fill="none" stroke="' + color + '" stroke-width="3"/>' + dots + texts + "</svg>";
+    var gid = "cg" + Math.floor(Math.random() * 1e9);
+    var area = path + " L" + pts[pts.length - 1][0].toFixed(1) + " " + (h - pad) + " L" + pts[0][0].toFixed(1) + " " + (h - pad) + " Z";
+    return '<svg viewBox="0 0 ' + w + " " + h + '" style="width:100%;height:auto" role="img" aria-label="Chart"><defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + color + '" stop-opacity=".28"/><stop offset="1" stop-color="' + color + '" stop-opacity="0"/></linearGradient></defs><path d="' + area + '" fill="url(#' + gid + ')"/><path d="' + path + '" fill="none" stroke="' + color + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>' + dots + texts + "</svg>";
   }
 
   function viewNeighborhood(slug) {
@@ -1226,7 +1228,9 @@
     updateSavedCount();
     if (name !== "search") window.scrollTo(0, 0);
     syncHeader();
+    main.classList.remove("view-in"); void main.offsetWidth; main.classList.add("view-in");
     initReveal();
+    initCountUp();
   }
   /* ---------- reveal on scroll (design polish) ---------- */
   function initReveal() {
@@ -1246,6 +1250,37 @@
     });
     /* Safety: never leave content hidden if observer misses */
     setTimeout(function () { els.forEach(function (el) { el.classList.add("in"); }); }, 4000);
+  }
+
+  /* ---------- animated stat count-up (creative layer) ---------- */
+  function initCountUp() {
+    var els = $$(".stat-card .num");
+    if (!els.length) return;
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || !("IntersectionObserver" in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        io.unobserve(en.target);
+        var el = en.target, raw = el.textContent.trim();
+        var m = raw.match(/^([^0-9]*)([0-9][0-9,]*(?:\.[0-9]+)?)(.*)$/);
+        if (!m) return;
+        var target = parseFloat(m[2].replace(/,/g, ""));
+        var decimals = (m[2].split(".")[1] || "").length;
+        var start = null, dur = 1100;
+        function frame(ts) {
+          if (!start) start = ts;
+          var t = Math.min((ts - start) / dur, 1);
+          var eased = 1 - Math.pow(1 - t, 3);
+          el.textContent = m[1] + (target * eased).toFixed(decimals) + m[3];
+          if (t < 1) requestAnimationFrame(frame);
+          else el.textContent = raw;
+        }
+        requestAnimationFrame(frame);
+        setTimeout(function () { el.textContent = raw; }, dur + 400);
+      });
+    }, { threshold: 0.4 });
+    els.forEach(function (el) { io.observe(el); });
   }
 
   window.addEventListener("hashchange", route);
